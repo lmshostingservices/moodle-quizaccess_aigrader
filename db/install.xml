@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="mod/quiz/accessrule/aigrader/db" VERSION="2026032700601" COMMENT="XMLDB file for AI Grader quiz access rule plugin">
+  <TABLES>
+    <TABLE NAME="quizaccess_aigrader" COMMENT="Stores AI Grader access rule settings per quiz">
+      <FIELDS>
+        <FIELD NAME="id"                            TYPE="int" LENGTH="10" NOTNULL="true"  SEQUENCE="true"/>
+        <FIELD NAME="quizid"                        TYPE="int" LENGTH="10" NOTNULL="true"  DEFAULT="0" SEQUENCE="false" COMMENT="Foreign key to quiz.id"/>
+        <FIELD NAME="requiregrading"                TYPE="int" LENGTH="1"  NOTNULL="true"  DEFAULT="1" SEQUENCE="false" COMMENT="1=block reattempt until essays graded, 0=disabled"/>
+        <FIELD NAME="hidecorrect"                   TYPE="int" LENGTH="9"  NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="0=off, 1=hide correct, 2=hide correct+partial. NULL=site default."/>
+        <FIELD NAME="hidecorrect_autograde"         TYPE="int" LENGTH="9"  NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="0=off, 1=auto-grade hidden questions. NULL=site default."/>
+        <FIELD NAME="hidecorrect_prevent_reattempt" TYPE="int" LENGTH="9"  NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="0=off, 1=block reattempt when all correct. NULL=site default."/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="quizid"  TYPE="foreign-unique" FIELDS="quizid" REFTABLE="quiz" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>
