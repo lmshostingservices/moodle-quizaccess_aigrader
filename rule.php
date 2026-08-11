@@ -38,7 +38,6 @@ defined('MOODLE_INTERNAL') || die();
  *   2. Hides correctly-answered questions in new attempts (optional, with auto-grade).
  */
 class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
-
     // -----------------------------------------------------------------------
     // Constants for the hide-correct feature.
     // -----------------------------------------------------------------------

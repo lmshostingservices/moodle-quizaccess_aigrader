@@ -34,7 +34,6 @@ defined('MOODLE_INTERNAL') || die();
  * This plugin does not store any personal data.
  */
 class provider implements null_provider {
-
     /**
      * Get the language string identifier with the component's language
      * file to explain why this plugin stores no data.
