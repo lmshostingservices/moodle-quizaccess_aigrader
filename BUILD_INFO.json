@@ -1,9 +1,0 @@
-{
-  "component": "quizaccess_aigrader",
-  "version": "1.9.8",
-  "numeric_version": "2026042200098",
-  "build_id": "f8c341024e7ab593",
-  "build_timestamp": "2026-04-22T07:07:50.346Z",
-  "folder": "quizaccess_aigrader",
-  "verification": "amd_encoding_fix_non_ascii_clean"
-}

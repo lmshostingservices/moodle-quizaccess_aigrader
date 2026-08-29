@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'quizaccess_aigrader';
-$plugin->version   = 2026042200;
+$plugin->version   = 2026082901;
 $plugin->requires  = 2023042400;
 $plugin->supported = [400, 500];  // Moodle 4.0 to 5.x
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.9.13';
+$plugin->release   = '1.9.14'; // RELEASE RECOVERY: Republished the reviewed authoritative source under a new immutable tag because the historical tag contained a different source tree. No functional changes.
