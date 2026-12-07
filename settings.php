@@ -35,10 +35,9 @@ defined('MOODLE_INTERNAL') || die();
 // "Duplicate admin page name: modsettingsquizcataigrader" debugging errors.
 
 if ($hassiteconfig) {
-
     // -----------------------------------------------------------------------
     // Section: API credentials (existing).
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------.
     $settings->add(new admin_setting_heading(
         'quizaccess_aigrader/apicredentials_heading',
         get_string('apicredentials', 'quizaccess_aigrader'),
@@ -61,7 +60,7 @@ if ($hassiteconfig) {
 
     // -----------------------------------------------------------------------
     // Section: Hide correct questions — site-wide defaults (new v1.9.0).
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------.
     $settings->add(new admin_setting_heading(
         'quizaccess_aigrader/hidecorrect_heading',
         get_string('hidecorrect_siteheading', 'quizaccess_aigrader'),

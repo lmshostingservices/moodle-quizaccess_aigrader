@@ -30,8 +30,6 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Access rule that:
  *   1. Blocks reattempts until essay questions are graded.
@@ -40,7 +38,7 @@ defined('MOODLE_INTERNAL') || die();
 class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
     // -----------------------------------------------------------------------
     // Constants for the hide-correct feature.
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------.
 
     /** Hide correct feature is disabled for this quiz (or site default is off). */
     const HIDE_DISABLE = 0;
@@ -58,10 +56,10 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
     // plugins' SQL fragments into one SELECT.  LMSACE uses a bare "hidecorrect"
     // column reference; if our table is also joined, MySQL cannot resolve which
     // table owns it and throws "Column 'hidecorrect' in SELECT is ambiguous".
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------.
 
     /** @var \stdClass|null cached row from {quizaccess_aigrader} */
-    private $aigrader_settings = null;
+    private $aigradersettings = null;
 
     /**
      * Override constructor so make() can inject the already-fetched settings row,
@@ -73,7 +71,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
      */
     public function __construct($quizobj, $timenow, $settings = null) {
         parent::__construct($quizobj, $timenow);
-        $this->aigrader_settings = $settings;
+        $this->aigradersettings = $settings;
     }
 
     /**
@@ -84,16 +82,16 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
      */
     private function get_aigrader_settings() {
         global $DB;
-        if ($this->aigrader_settings === null) {
+        if ($this->aigradersettings === null) {
             $row = $DB->get_record('quizaccess_aigrader', ['quizid' => $this->quiz->id]);
-            $this->aigrader_settings = $row ?: new \stdClass();
+            $this->aigradersettings = $row ?: new \stdClass();
         }
-        return $this->aigrader_settings;
+        return $this->aigradersettings;
     }
 
     // -----------------------------------------------------------------------
     // Core access-rule API.
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------.
 
     /**
      * Return an instance of this rule if either feature is active for this quiz.
@@ -111,10 +109,10 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         $quiz     = $quizobj->get_quiz();
         $settings = $DB->get_record('quizaccess_aigrader', ['quizid' => $quiz->id]);
 
-        // --- Feature 1: require grading before reattempt ---
+        // Feature 1: require grading before reattempt.
         $requiregrading = $settings ? !empty($settings->requiregrading) : false;
 
-        // --- Feature 2: hide correct questions ---
+        // Feature 2: hide correct questions
         // Per-quiz setting (NULL = "use site default").
         $hidecorrect = ($settings && $settings->hidecorrect !== null) ? (int) $settings->hidecorrect : null;
         if ($hidecorrect === null) {
@@ -182,20 +180,25 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
                 $qa         = $quba->get_question_attempt($slot);
                 $prevqstate = $prevquba->get_question_state($slot, true);
 
-                if (($qa->get_state() == question_state::$needsgrading && $qa->get_num_steps() == 2)
-                        || $prevqstate == question_state::$mangrright) {
-
+                if (
+                    ($qa->get_state() == question_state::$needsgrading && $qa->get_num_steps() == 2)
+                        || $prevqstate == question_state::$mangrright
+                ) {
                     $result = false;
                     if ($hidecorrect == self::HIDE_PARTIAL) {
-                        if ($prevqstate == question_state::$gradedright
+                        if (
+                            $prevqstate == question_state::$gradedright
                                 || $prevqstate == question_state::$mangrright
                                 || $prevqstate == question_state::$mangrpartial
-                                || $prevqstate == question_state::$gradedpartial) {
+                                || $prevqstate == question_state::$gradedpartial
+                        ) {
                             $result = true;
                         }
                     } else {
-                        if ($prevqstate == question_state::$gradedright
-                                || $prevqstate == question_state::$mangrright) {
+                        if (
+                            $prevqstate == question_state::$gradedright
+                                || $prevqstate == question_state::$mangrright
+                        ) {
                             $result = true;
                         }
                     }
@@ -234,10 +237,12 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
      * Add quiz settings form fields for both features.
      */
     public static function add_settings_form_fields(
-            \mod_quiz_mod_form $quizform, \MoodleQuickForm $mform) {
+        \mod_quiz_mod_form $quizform,
+        \MoodleQuickForm $mform
+    ) {
         global $DB;
 
-        // ── Load saved settings for this quiz (if editing) ─────────────────
+        // Load saved settings for this quiz (if editing)
         // We cannot rely on get_settings_sql() — it returns empty to avoid the
         // "Column 'hidecorrect' is ambiguous" MySQL error when quizaccess_hidecorrect
         // (LMSACE) is also installed. And get_settings_form_fields_data() is only
@@ -246,7 +251,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         // query our table directly. optional_param is safe here — Moodle's own
         // form submission already validated the sesskey before rendering.
         $saved = null;
-        $cmid  = optional_param('update', 0, PARAM_INT); // present when editing existing activity
+        $cmid  = optional_param('update', 0, PARAM_INT); // Present when editing existing activity.
         if ($cmid > 0) {
             $cm = get_coursemodule_from_id('quiz', $cmid);
             if ($cm) {
@@ -255,12 +260,12 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         }
 
         // Helpers: pick saved value, fall back to supplied default.
-        $req   = ($saved && !empty($saved->requiregrading))              ? 1  : 0;
-        $hc    = ($saved && $saved->hidecorrect !== null)                ? (int)$saved->hidecorrect                  : -1;
-        $ag    = ($saved && $saved->hidecorrect_autograde !== null)      ? (int)$saved->hidecorrect_autograde        : -1;
+        $req   = ($saved && !empty($saved->requiregrading)) ? 1 : 0;
+        $hc    = ($saved && $saved->hidecorrect !== null) ? (int)$saved->hidecorrect : -1;
+        $ag    = ($saved && $saved->hidecorrect_autograde !== null) ? (int)$saved->hidecorrect_autograde : -1;
         $pr    = ($saved && $saved->hidecorrect_prevent_reattempt !== null) ? (int)$saved->hidecorrect_prevent_reattempt : -1;
 
-        // --- Feature 1: require grading before reattempt ---
+        // Feature 1: require grading before reattempt.
         $mform->addElement(
             'advcheckbox',
             'aigraderrequiregrading',
@@ -269,7 +274,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         );
         $mform->setDefault('aigraderrequiregrading', $req);
 
-        // --- Feature 2: hide correct questions ---
+        // Feature 2: hide correct questions.
         $sitedefaultvalue  = (int) get_config('quizaccess_aigrader', 'sitewide_hidecorrect');
         $sitedefaultlabels = [
             self::HIDE_DISABLE => get_string('disable'),
@@ -284,8 +289,12 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             self::HIDE_CORRECT => get_string('hidecorrectenable', 'quizaccess_aigrader'),
             self::HIDE_PARTIAL => get_string('hidepartiallycorrect', 'quizaccess_aigrader'),
         ];
-        $mform->addElement('select', 'hidecorrect',
-            get_string('hidecorrect', 'quizaccess_aigrader'), $hideoptions);
+        $mform->addElement(
+            'select',
+            'hidecorrect',
+            get_string('hidecorrect', 'quizaccess_aigrader'),
+            $hideoptions
+        );
         $mform->addHelpButton('hidecorrect', 'hidecorrect', 'quizaccess_aigrader');
         $mform->setDefault('hidecorrect', $hc);
 
@@ -298,8 +307,12 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             self::HIDE_DISABLE => get_string('disable'),
             self::HIDE_CORRECT => get_string('autogradeenable', 'quizaccess_aigrader'),
         ];
-        $mform->addElement('select', 'hidecorrect_autograde',
-            get_string('autograde', 'quizaccess_aigrader'), $autooptions);
+        $mform->addElement(
+            'select',
+            'hidecorrect_autograde',
+            get_string('autograde', 'quizaccess_aigrader'),
+            $autooptions
+        );
         $mform->addHelpButton('hidecorrect_autograde', 'autograde', 'quizaccess_aigrader');
         $mform->setDefault('hidecorrect_autograde', $ag);
         $mform->hideIf('hidecorrect_autograde', 'hidecorrect', 'eq', self::HIDE_DISABLE);
@@ -313,8 +326,12 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             self::HIDE_DISABLE => get_string('disable'),
             self::HIDE_CORRECT => get_string('preventreattemptenable', 'quizaccess_aigrader'),
         ];
-        $mform->addElement('select', 'hidecorrect_prevent_reattempt',
-            get_string('preventreattempt', 'quizaccess_aigrader'), $preoptions);
+        $mform->addElement(
+            'select',
+            'hidecorrect_prevent_reattempt',
+            get_string('preventreattempt', 'quizaccess_aigrader'),
+            $preoptions
+        );
         $mform->addHelpButton('hidecorrect_prevent_reattempt', 'preventreattempt', 'quizaccess_aigrader');
         $mform->setDefault('hidecorrect_prevent_reattempt', $pr);
         $mform->hideIf('hidecorrect_prevent_reattempt', 'hidecorrect', 'eq', self::HIDE_DISABLE);
@@ -331,7 +348,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
 
         $requiregrading = !empty($quiz->aigraderrequiregrading) ? 1 : 0;
 
-        // -1 means "use site default" → store NULL.
+        // 1 means "use site default" → store NULL.
         $hidecorrect = isset($quiz->hidecorrect) ? (int) $quiz->hidecorrect : -1;
         if ($hidecorrect === -1) {
             $hidecorrect = null;
@@ -387,7 +404,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
                                                 ? (int) $settings->hidecorrect : -1,
             'hidecorrect_autograde'        => ($settings->hidecorrect_autograde !== null)
                                                 ? (int) $settings->hidecorrect_autograde : -1,
-            'hidecorrect_prevent_reattempt'=> ($settings->hidecorrect_prevent_reattempt !== null)
+            'hidecorrect_prevent_reattempt' => ($settings->hidecorrect_prevent_reattempt !== null)
                                                 ? (int) $settings->hidecorrect_prevent_reattempt : -1,
         ];
     }
@@ -410,7 +427,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         // active, that plugin injects a bare "hidecorrect" column reference into the same
         // SELECT.  If our table is also joined, MySQL sees two tables with a "hidecorrect"
         // column and cannot resolve the ambiguous reference, throwing:
-        //   "Column 'hidecorrect' in SELECT is ambiguous"
+        // "Column 'hidecorrect' in SELECT is ambiguous"
         // Our settings are instead fetched via get_aigrader_settings() (lazy DB load,
         // pre-populated from the $settings row already retrieved in make()).
         return ['', '', []];
@@ -431,7 +448,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             return false;
         }
 
-        // --- Feature 1: block until essays are graded ---
+        // Feature 1: block until essays are graded.
         if (!empty($this->get_aigrader_settings()->requiregrading)) {
             require_once($CFG->dirroot . '/question/engine/lib.php');
             $ungraded = 0;
@@ -460,7 +477,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             }
         }
 
-        // --- Feature 2: prevent reattempt when all questions correct ---
+        // Feature 2: prevent reattempt when all questions correct.
         $preventreattempt = $this->get_effective_prevent_reattempt();
         $hidecorrect      = $this->get_effective_hidecorrect();
 
@@ -470,8 +487,10 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             foreach ($quba->get_slots() as $slot) {
                 $state = $quba->get_question_state($slot, true);
                 if ($hidecorrect == self::HIDE_PARTIAL) {
-                    if ($state == question_state::$gradedright || $state == question_state::$gradedpartial
-                            || $state == question_state::$mangrright || $state == question_state::$mangrpartial) {
+                    if (
+                        $state == question_state::$gradedright || $state == question_state::$gradedpartial
+                            || $state == question_state::$mangrright || $state == question_state::$mangrpartial
+                    ) {
                         $completedquestions[] = $slot;
                     }
                 } else {
@@ -482,7 +501,8 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             }
             if (count($quba->get_slots()) == count($completedquestions)) {
                 global $OUTPUT;
-                return $OUTPUT->render_from_template('core/notification_warning',
+                return $OUTPUT->render_from_template(
+                    'core/notification_warning',
                     ['message' => get_string('questioncompletes', 'quizaccess_aigrader')]
                 );
             }
@@ -507,7 +527,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
 
     // -----------------------------------------------------------------------
     // Effective-value helpers (per-quiz → site-wide fallback).
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------.
 
     /**
      * Get the effective hide-correct mode for this quiz.
@@ -554,7 +574,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
 
     // -----------------------------------------------------------------------
     // Hide-correct helpers (adapted from quizaccess_hidecorrect by LMSACE).
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------.
 
     /**
      * Find the most recent finished attempt for the current user.
@@ -645,7 +665,7 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
             $slots = $quba->get_slots();
         }
 
-        list($hasincompletequestions, $completed) = $this->is_page_has_incomplete_questions($page, $attemptobj, $quba);
+        [$hasincompletequestions, $completed] = $this->is_page_has_incomplete_questions($page, $attemptobj, $quba);
 
         $hidecorrect       = $this->get_effective_hidecorrect();
         $completedquestions = [];
@@ -653,8 +673,10 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         foreach ($attemptobj->get_slots() as $slot) {
             $state = $quba->get_question_state($slot, true);
             if ($hidecorrect == self::HIDE_PARTIAL) {
-                if ($state == question_state::$gradedright || $state == question_state::$gradedpartial
-                        || $state == question_state::$mangrright || $state == question_state::$mangrpartial) {
+                if (
+                    $state == question_state::$gradedright || $state == question_state::$gradedpartial
+                        || $state == question_state::$mangrright || $state == question_state::$mangrpartial
+                ) {
                     $completedquestions[] = $slot;
                 } else {
                     $pendingquestions[] = $slot;
@@ -715,8 +737,11 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         }
 
         $uniqueid = $attemptobj->get_attempt()->uniqueid;
-        $PAGE->requires->js_call_amd('quizaccess_aigrader/hidecorrect', 'init',
-            [$completed, $uniqueid, $completedquestions]);
+        $PAGE->requires->js_call_amd(
+            'quizaccess_aigrader/hidecorrect',
+            'init',
+            [$completed, $uniqueid, $completedquestions]
+        );
         $this->generate_dynamic_css($completed, $uniqueid, $completedquestions);
         $this->clean_up_session($attemptid);
     }
@@ -740,8 +765,10 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
         foreach ($slots as $slot) {
             $state = $quba->get_question_state($slot, true);
             if ($hidecorrect == self::HIDE_PARTIAL) {
-                if ($state == question_state::$gradedright || $state == question_state::$gradedpartial
-                        || $state == question_state::$mangrright || $state == question_state::$mangrpartial) {
+                if (
+                    $state == question_state::$gradedright || $state == question_state::$gradedpartial
+                        || $state == question_state::$mangrright || $state == question_state::$mangrpartial
+                ) {
                     $completed[] = $slot;
                 }
             } else {

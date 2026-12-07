@@ -19,11 +19,14 @@
  *
  * @package    quizaccess_aigrader
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Xmldb quizaccess aigrader upgrade.
+ *
+ * @param mixed $oldversion
+ */
 function xmldb_quizaccess_aigrader_upgrade($oldversion) {
     if ($oldversion < 2026042200) {
         upgrade_plugin_savepoint(true, 2026042200, 'quizaccess', 'aigrader');
