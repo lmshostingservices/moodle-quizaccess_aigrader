@@ -95,6 +95,10 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
 
     /**
      * Return an instance of this rule if either feature is active for this quiz.
+     *
+     * @param \mod_quiz\quiz_settings $quizobj
+     * @param int $timenow
+     * @param bool $canignoretimelimits
      */
     public static function make(\mod_quiz\quiz_settings $quizobj, $timenow, $canignoretimelimits) {
         global $DB, $SESSION;
@@ -131,6 +135,8 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
     /**
      * Called when a quiz attempt page is loaded.
      * Injects CSS/JS to hide correctly-answered questions from the previous attempt.
+     *
+     * @param int $page
      */
     public function setup_attempt_page($page) {
 
@@ -235,6 +241,9 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
 
     /**
      * Add quiz settings form fields for both features.
+     *
+     * @param \mod_quiz_mod_form $quizform
+     * @param \MoodleQuickForm $mform
      */
     public static function add_settings_form_fields(
         \mod_quiz_mod_form $quizform,
@@ -342,6 +351,8 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
      *
      * When hidecorrect = -1 ("use site default"), we store NULL in the DB.
      * NULL = "inherit site-wide default" (no per-quiz override).
+     *
+     * @param mixed $quiz
      */
     public static function save_settings($quiz) {
         global $DB;
@@ -411,6 +422,8 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
 
     /**
      * Delete settings when quiz is deleted.
+     *
+     * @param mixed $quiz
      */
     public static function delete_settings($quiz) {
         global $DB;
@@ -420,6 +433,8 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
     /**
      * SQL to load settings.
      * Returns numeric indexed array [0, 1, 2] for Moodle 4.x access_manager compatibility.
+     *
+     * @param int $quizid
      */
     public static function get_settings_sql($quizid) {
         // Return an empty JOIN so {quizaccess_aigrader} is NOT added to Moodle's combined
@@ -437,6 +452,9 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
      * Prevent a new attempt if:
      *   - Feature 1: previous attempt has ungraded essay questions, or
      *   - Feature 2: prevent_reattempt is on and all questions were answered correctly.
+     *
+     * @param mixed $numprevattempts
+     * @param mixed $lastattempt
      */
     public function prevent_new_attempt($numprevattempts, $lastattempt) {
         global $CFG;
@@ -520,6 +538,8 @@ class quizaccess_aigrader extends \mod_quiz\local\access_rule_base {
 
     /**
      * No preflight check needed.
+     *
+     * @param int $attemptid
      */
     public function is_preflight_check_required($attemptid) {
         return false;
