@@ -31,5 +31,12 @@ function xmldb_quizaccess_aigrader_upgrade($oldversion) {
     if ($oldversion < 2026042200) {
         upgrade_plugin_savepoint(true, 2026042200, 'quizaccess', 'aigrader');
     }
+
+    if ($oldversion < 2026120900) {
+        // The Site ID and API key settings were never used, so remove them.
+        unset_config('siteid', 'quizaccess_aigrader');
+        unset_config('apikey', 'quizaccess_aigrader');
+        upgrade_plugin_savepoint(true, 2026120900, 'quizaccess', 'aigrader');
+    }
     return true;
 }

@@ -1,3 +1,10 @@
+## [v1.9.16] - 2026-12-09
+
+### Changed
+- Removed the unused Site ID and API key settings (the rule never used them); the upgrade clears any saved values.
+- The declared supported range now starts at Moodle 4.2, the oldest version the rule works on.
+- README rewritten to describe all three options. Nothing to do after upgrading.
+
 ## [v1.9.15] - 2026-12-07
 
 ### Changed

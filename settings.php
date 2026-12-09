@@ -36,29 +36,6 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
     // -----------------------------------------------------------------------
-    // Section: API credentials (existing).
-    // -----------------------------------------------------------------------.
-    $settings->add(new admin_setting_heading(
-        'quizaccess_aigrader/apicredentials_heading',
-        get_string('apicredentials', 'quizaccess_aigrader'),
-        get_string('apicredentials_desc', 'quizaccess_aigrader')
-    ));
-
-    $settings->add(new admin_setting_configtext(
-        'quizaccess_aigrader/siteid',
-        get_string('siteid', 'quizaccess_aigrader'),
-        get_string('siteid_desc', 'quizaccess_aigrader'),
-        ''
-    ));
-
-    $settings->add(new admin_setting_configpasswordunmask(
-        'quizaccess_aigrader/apikey',
-        get_string('apikey', 'quizaccess_aigrader'),
-        get_string('apikey_desc', 'quizaccess_aigrader'),
-        ''
-    ));
-
-    // -----------------------------------------------------------------------
     // Section: Hide correct questions — site-wide defaults (new v1.9.0).
     // -----------------------------------------------------------------------.
     $settings->add(new admin_setting_heading(
