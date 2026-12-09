@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'quizaccess_aigrader';
-$plugin->version   = 2026120700;
+$plugin->version   = 2026120900;
 $plugin->requires  = 2023042400;
-$plugin->supported = [400, 503]; // Moodle 4.0 to 5.3.
+$plugin->supported = [402, 503]; // Moodle 4.2 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.9.15'; // Declares Moodle 5.3 support.
+$plugin->release   = '1.9.16';
